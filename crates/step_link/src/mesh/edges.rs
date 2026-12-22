@@ -35,6 +35,12 @@ fn sample_curve(curve: &Curve, from: Point3, to: Point3, tolerance: f64) -> Vec<
         Curve::Circle { frame, radius } => {
             sample_conic(frame, *radius, *radius, from, to, tolerance)
         }
+        Curve::Arc {
+            frame,
+            radius,
+            start_angle,
+            end_angle,
+        } => sample_arc(frame, *radius, *start_angle, *end_angle, from, to, tolerance),
         Curve::Ellipse {
             frame,
             semi_major,
@@ -42,6 +48,35 @@ fn sample_curve(curve: &Curve, from: Point3, to: Point3, tolerance: f64) -> Vec<
         } => sample_conic(frame, *semi_major, *semi_minor, from, to, tolerance),
         Curve::BSpline(spline) => sample_bspline(spline, from, to),
     }
+}
+
+fn sample_arc(
+    frame: &Frame,
+    radius: f64,
+    start_angle: f64,
+    end_angle: f64,
+    _from: Point3,
+    _to: Point3,
+    tolerance: f64,
+) -> Vec<Point3> {
+    let y = frame.y();
+    let sweep = end_angle - start_angle;
+    let radius_max = radius.max(1e-12);
+    let step = if tolerance < radius_max {
+        2.0 * (1.0 - tolerance / radius_max).acos()
+    } else {
+        FRAC_PI_2
+    }
+    .clamp(0.02, FRAC_PI_4);
+    let segments = (sweep / step).ceil().max(1.0) as usize;
+
+    (0..=segments)
+        .map(|i| {
+            let t = start_angle + sweep * i as f64 / segments as f64;
+            let (s, c) = t.sin_cos();
+            std::array::from_fn(|k| frame.origin[k] + radius * c * frame.x[k] + radius * s * y[k])
+        })
+        .collect()
 }
 
 /// Circular or elliptical arc traversed counterclockwise; `from == to` makes a full revolution.
@@ -125,6 +160,21 @@ mod tests {
         assert!(dist(first, last) < 1e-9);
         for p in &points {
             assert!((dot(*p, *p).sqrt() - 10.0).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn samples_arc() {
+        let frame = Frame::from_normal([0.0; 3], [0.0, 0.0, 1.0]);
+        let start = [10.0, 0.0, 0.0];
+        let points = sample_arc(&frame, 10.0, 0.0, std::f64::consts::PI, start, start, 0.05);
+        assert!(points.len() > 8);
+        let (first, last) = (points[0], points[points.len() - 1]);
+        // For a half circle (PI radians), chord length should be 2 * radius = 20
+        assert!((dist(first, last) - 20.0).abs() < 1e-3);
+        for p in &points {
+            let d = (dot(*p, *p).sqrt() - 10.0).abs();
+            assert!(d < 1e-3, "distance error: {}", d);
         }
     }
 }

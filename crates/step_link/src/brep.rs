@@ -112,6 +112,17 @@ pub enum Curve {
         /// Radius.
         radius: f64,
     },
+    /// Arc of a circle in the frame's XY plane.
+    Arc {
+        /// Circle frame.
+        frame: Frame,
+        /// Radius.
+        radius: f64,
+        /// Start angle in radians, measured from X axis.
+        start_angle: f64,
+        /// End angle in radians, measured from X axis.
+        end_angle: f64,
+    },
     /// Ellipse (or arc) in the frame's XY plane.
     Ellipse {
         /// Ellipse frame.

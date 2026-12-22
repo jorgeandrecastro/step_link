@@ -64,6 +64,9 @@ pub enum Param {
     /// Real number (`1.5`, `1.E-3`).
     Real(f64),
     /// String (`'text'`), with doubled apostrophes already resolved.
+    /// 
+    /// Escape sequences `\X\` (where X is any character) are decoded:
+    /// `\'` → `'`, `\\` → `\`, `\n` → newline, `\t` → tab
     Str(String),
     /// Enumeration or boolean, uppercase and without the periods (`.T.` → `T`).
     Enum(String),
@@ -466,7 +469,30 @@ impl<'a> Lexer<'a> {
             let Some(i) = rest.find('\'') else {
                 return Err(self.error("chaîne non terminée"));
             };
-            out.push_str(&rest[..i]);
+            let processed = &rest[..i];
+            // Handle escape sequences: \\, \', \n, \t
+            let mut result = String::new();
+            let mut chars = processed.chars();
+            while let Some(ch) = chars.next() {
+                if ch == '\\' {
+                    match chars.next() {
+                        Some('\\') => result.push('\\'),
+                        Some('\'') => result.push('\''),
+                        Some('n') => result.push('\n'),
+                        Some('t') => result.push('\t'),
+                        Some(c) => {
+                            result.push('\\');
+                            result.push(c);
+                        }
+                        None => {
+                            result.push('\\');
+                        }
+                    }
+                } else {
+                    result.push(ch);
+                }
+            }
+            out.push_str(&result);
             self.pos += i + 1;
             if self.peek() == Some(b'\'') {
                 out.push('\'');

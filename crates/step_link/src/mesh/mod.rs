@@ -77,6 +77,13 @@ pub fn tessellate(solid: &Solid) -> MeshData {
                 include(std::array::from_fn(|i| frame.origin[i] - extent[i]));
                 include(std::array::from_fn(|i| frame.origin[i] + extent[i]));
             }
+            Curve::Arc { frame, radius, start_angle, end_angle } => {
+                let y = frame.y();
+                let start = std::array::from_fn(|i| frame.origin[i] + radius * (*start_angle).cos() * frame.x[i] + radius * (*start_angle).sin() * y[i]);
+                let end = std::array::from_fn(|i| frame.origin[i] + radius * (*end_angle).cos() * frame.x[i] + radius * (*end_angle).sin() * y[i]);
+                include(start);
+                include(end);
+            }
             Curve::Ellipse { frame, semi_major, semi_minor } => {
                 let y = frame.y();
                 let extent: Point3 = std::array::from_fn(|i| {

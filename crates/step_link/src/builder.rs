@@ -263,6 +263,15 @@ impl<'a> Builder<'a> {
                     radius: args.real(2)?,
                 })
             }
+            "ARC" => {
+                let args = self.args(id, name)?;
+                Ok(Curve::Arc {
+                    frame: self.placement(args.reference(1)?)?,
+                    radius: args.real(2)?,
+                    start_angle: args.real(3)?,
+                    end_angle: args.real(4)?,
+                })
+            }
             "ELLIPSE" => {
                 let args = self.args(id, name)?;
                 Ok(Curve::Ellipse {

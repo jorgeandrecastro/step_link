@@ -75,7 +75,8 @@ step_link/
 - [x] Solid and face STEP colors (`STYLED_ITEM`) transferred to the mesh and rendered in Bevy (0.5)
 - [x] Bevy `AssetLoader` + plugin
 - [x] Part 21 parser: header, entities, typed parameters, complex entities, comments
-- [x] Topology reconstruction from STEP entities (planes, cylinders, cones, spheres, tori; lines, circles, ellipses, B-splines)
+- [x] Topology reconstruction from STEP entities (planes, cylinders, cones, spheres, tori; lines, circles, ellipses, B-splines, arcs)
+- [x] String escape sequence decoding in STEP parser
 - [x] Validated on a real-world export (`WallHook_30mm.stp`): displays accurately in Bevy
 
 Since 0.6, all curved faces (cylinders, cones, spheres, tori, B-splines/NURBS) receive interior points whose density follows the tolerance, and the default tolerance no longer depends on the file unit.

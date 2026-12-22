@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+- String escape sequence decoding in STEP parser (`\X\`, `\'`, `\n`, `\t`)
+- `Curve::Arc` B-Rep curve type for circular arcs
+- ARC entity parsing from STEP files
+- Arc discretization and tessellation support (interior points on arc edges)
+- Test coverage for arc sampling
+
+### Changed
+- Default tolerance in `tessellate()` now uses bounding-box-relative value (`diagonal * 5e-4`)
+- Arc endpoints included in face contour generation
+
 ## 0.6.0
 
 ### Added
